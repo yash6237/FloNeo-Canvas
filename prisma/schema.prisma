@@ -1,0 +1,61 @@
+// Prisma schema — Canvas
+// Default dev database is SQLite so the demo runs anywhere with zero setup.
+// To run the exact FloNeo stack, switch provider to "postgresql" and point
+// DATABASE_URL at Postgres (see docker-compose.yml + prisma/schema.postgres.prisma).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  password  String
+  createdAt DateTime  @default(now())
+  projects  Project[]
+}
+
+model Project {
+  id        String    @id @default(cuid())
+  name      String
+  idea      String    @default("")
+  schema    String    @default("{}")
+  provider  String    @default("local")
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions  Version[]
+  publish   Publish?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Version {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label     String   @default("snapshot")
+  schema    String
+  provider  String   @default("local")
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Publish {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  projectId   String   @unique
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  schema      String
+  views       Int      @default(0)
+  publishedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

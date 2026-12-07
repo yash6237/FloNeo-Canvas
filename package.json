@@ -1,0 +1,51 @@
+{
+  "name": "floneo-canvas",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Describe → Generate → Edit → Own. A 3D AI app-builder demo built for FloNeo.",
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c yellow,cyan \"node server/index.mjs\" \"vite\"",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "start": "node server/index.mjs",
+    "serve": "node server/index.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "node scripts/smoke.mjs",
+    "verify": "node scripts/verify.mjs",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "db:postgres": "node scripts/use-postgres.mjs",
+    "db:sqlite": "node scripts/use-postgres.mjs --sqlite"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@react-three/drei": "^10.0.6",
+    "@react-three/fiber": "^9.1.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "framer-motion": "^12.4.7",
+    "lucide-react": "^0.475.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@types/three": "^0.174.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "postcss": "^8.5.2",
+    "prisma": "^6.19.3",
+    "puppeteer-core": "^24.43.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^5.1.2"
+  }
+}

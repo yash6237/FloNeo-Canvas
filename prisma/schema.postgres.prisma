@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=./schema.prisma
+// Postgres variant of the schema for the exact FloNeo stack.
+// Usage:
+//   1. docker compose up -d
+//   2. copy this over prisma/schema.prisma (or set it as the schema path)
+//   3. DATABASE_URL="postgresql://canvas:canvas@localhost:5432/canvas?schema=public"
+//   4. npx prisma db push
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  password  String
+  createdAt DateTime  @default(now())
+  projects  Project[]
+}
+
+model Project {
+  id        String    @id @default(cuid())
+  name      String
+  idea      String    @default("")
+  schema    String    @default("{}")
+  provider  String    @default("local")
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions  Version[]
+  publish   Publish?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Version {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label     String   @default("snapshot")
+  schema    String
+  provider  String   @default("local")
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Publish {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  projectId   String   @unique
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  schema      String
+  views       Int      @default(0)
+  publishedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
